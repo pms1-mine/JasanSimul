@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>31세~56세(25년) ISA + 연금저축 복리 시뮬레이터</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --accent: #0d9488;
+      --accent-light: #f0fdfa;
+      --amber: #d97706;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 48px;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    header {
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+    .badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .kpi-value.highlight { color: var(--primary); }
+    .kpi-value.teal { color: var(--accent); }
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .panel-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Presets */
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .btn-preset {
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-preset:hover { background: #e2e8f0; }
+    .btn-preset.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Controls */
+    .control-group {
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .control-group:last-of-type {
+      border-bottom: none;
+      margin-bottom: 8px;
+      padding-bottom: 0;
+    }
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .control-val {
+      color: var(--primary);
+      font-weight: 700;
+      background: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 6px;
+    }
+    .num-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .field input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .field input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* Chart */
+    .chart-box {
+      margin-bottom: 20px;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .chart-wrap {
+      width: 100%;
+      height: 280px;
+      border: 1px solid #f1f5f9;
+      border-radius: 10px;
+      padding: 16px 12px 28px;
+      background: #fcfdff;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      position: relative;
+    }
+    .bar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      position: relative;
+      cursor: pointer;
+    }
+    .bar-stack {
+      width: 100%;
+      max-width: 24px;
+      display: flex;
+      flex-direction: column-reverse;
+      border-radius: 4px 4px 0 0;
+      overflow: hidden;
+      transition: transform 0.15s;
+    }
+    .bar-col:hover .bar-stack {
+      transform: scaleY(1.02);
+      filter: brightness(0.95);
+    }
+    .seg-init { background: #94a3b8; }
+    .seg-contrib { background: #3b82f6; }
+    .seg-profit { background: #14b8a6; }
+    .bar-year {
+      position: absolute;
+      bottom: -22px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .tooltip {
+      position: fixed;
+      background: rgba(15, 23, 42, 0.94);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      pointer-events: none;
+      z-index: 100;
+      display: none;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+      line-height: 1.45;
+    }
+
+    /* Milestones */
+    .milestones {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .ms-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .ms-target { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .ms-when { font-size: 0.98rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+
+    /* Table */
+    .table-wrap {
+      max-height: 360px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      text-align: right;
+    }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    th:first-child, td:first-child { text-align: center; }
+    tr:hover td { background: #f8fafc; }
+
+    /* Actions */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .btn {
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+    }
+    .btn.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn:hover { opacity: 0.92; }
+    textarea.summary-box {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.82rem;
+      color: var(--text);
+      background: #f8fafc;
+      resize: vertical;
+      min-height: 110px;
+      display: none;
+    }
+    footer {
+      margin-top: 24px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>ISA + 연금저축 25년 복리 투자 시뮬레이터</h1>
+        <p class="subtitle">KODEX 미국S&amp;P500 · KODEX 미국나스닥100 장기 적립식 포트폴리오 모델</p>
+      </div>
+      <div class="badge" id="ageBadge">만 31세 → 만 56세 (25년 플랜)</div>
+    </header>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">만기 시점 예상 합산 총자산</div>
+        <div class="kpi-value highlight" id="kpiTotal">약 16.48억 원</div>
+        <div class="kpi-sub" id="kpiSplit">ISA 11.54억 · 연금저축 4.94억</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">총 투입 원금 (초기+추가납입)</div>
+        <div class="kpi-value" id="kpiPrincipal">4.48억 원</div>
+        <div class="kpi-sub" id="kpiPrincipalSub">초기 1,780만 + 추가 4.30억</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">예상 복리 투자 수익</div>
+        <div class="kpi-value teal" id="kpiProfit">+12.00억 원</div>
+        <div class="kpi-sub" id="kpiMultiple">원금 대비 3.68배 성장</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">연금저축 세액공제 누적 환급(추정)</div>
+        <div class="kpi-value" id="kpiTaxRefund">2,475만 원</div>
+        <div class="kpi-sub" id="kpiTaxSub">연 600만 원 × 16.5% 기준</div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <!-- Left Controls -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>시뮬레이션 설정</span>
+          <button class="btn" style="padding:4px 9px;font-size:0.76rem;" onclick="resetDefaults()">기본값 복원</button>
+        </div>
+
+        <div class="presets">
+          <button class="btn-preset" onclick="setRatePreset(6.0, this)">보수적 6.0%</button>
+          <button class="btn-preset active" onclick="setRatePreset(8.5, this)">기준 8.5%</button>
+          <button class="btn-preset" onclick="setRatePreset(10.0, this)">성장 10.0%</button>
+          <button class="btn-preset" onclick="setRatePreset(12.0, this)">공격 12.0%</button>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>연평균 기대수익률 (%)</span>
+            <span class="control-val" id="valRate">8.5%</span>
+          </div>
+          <input type="range" id="inRate" min="1" max="15" step="0.5" value="8.5" oninput="recalc()" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>투자 기간 (년)</span>
+            <span class="control-val" id="valYears">25년</span>
+          </div>
+          <input type="range" id="inYears" min="5" max="35" step="1" value="25" oninput="recalc()" />
+          <div class="num-row">
+            <div class="field">
+              <label>현재 나이 (세)</label>
+              <input type="number" id="inStartAge" value="31" min="18" max="70" oninput="recalc()" />
+            </div>
+            <div class="field">
+              <label>시작 연도</label>
+              <input type="number" id="inStartYear" value="2027" min="2024" max="2040" oninput="recalc()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>현재 시작 자산 (만 원)</span>
+            <span class="control-val" id="valInit">1,780만 원</span>
+          </div>
+          <div class="num-row">
+            <div class="field">
+              <label>ISA 초기 평가액 (만 원)</label>
+              <input type="number" id="inIsaInit" value="1735" min="0" step="10" oninput="recalc()" />
+            </div>
+            <div class="field">
+              <label>연금저축 초기액 (만 원)</label>
+              <input type="number" id="inPenInit" value="45" min="0" step="5" oninput="recalc()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>연간 납입 계획 (만 원/년)</span>
+          </div>
+          <div class="num-row">
+            <div class="field">
+              <label>ISA 초기 집중 기간 (년)</label>
+              <input type="number" id="inIsaBoostYears" value="3" min="0" max="10" oninput="recalc()" />
+            </div>
+            <div class="field">
+              <label>ISA 초기 연 납입액 (만 원)</label>
+              <input type="number" id="inIsaBoostAmt" value="2000" min="0" max="4000" step="100" oninput="recalc()" />
+            </div>
+          </div>
+          <div class="num-row">
+            <div class="field">
+              <label>ISA 이후 연 납입액 (만 원)</label>
+              <input type="number" id="inIsaAfterAmt" value="1000" min="0" max="4000" step="100" oninput="recalc()" />
+            </div>
+            <div class="field">
+              <label>연금저축 연 납입액 (만 원)</label>
+              <input type="number" id="inPenAmt" value="600" min="0" max="1800" step="50" oninput="recalc()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="num-row">
+            <div class="field">
+              <label>연금저축 세액공제율 (%)</label>
+              <input type="number" id="inTaxRate" value="16.5" min="0" max="16.5" step="3.3" oninput="recalc()" />
+            </div>
+            <div class="field">
+              <label>시뮬레이션 상태 저장</label>
+              <button class="btn" style="width:100%;" onclick="saveLocal()">브라우저에 저장</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" onclick="copySummary()">결과 텍스트 복사</button>
+          <button class="btn" onclick="downloadCSV()">연도별 CSV 다운로드</button>
+        </div>
+        <textarea id="summaryBox" class="summary-box" readonly></textarea>
+      </div>
+
+      <!-- Right Chart & Table -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>연도별 자산 성장 추이</span>
+          <span style="font-size:0.8rem;color:var(--muted);font-weight:500;">막대에 마우스를 올리면 상세 금액이 표시됩니다</span>
+        </div>
+
+        <div class="legend">
+          <span><i class="dot seg-init"></i>초기 시작 자산</span>
+          <span><i class="dot seg-contrib"></i>누적 추가 납입 원금</span>
+          <span><i class="dot seg-profit"></i>복리 투자 수익</span>
+        </div>
+
+        <div class="chart-wrap" id="chartContainer"></div>
+
+        <div class="panel-title" style="margin-top:8px;">
+          <span>주요 자산 달성 시점 (마일스톤)</span>
+        </div>
+        <div class="milestones" id="milestoneGrid"></div>
+
+        <div class="panel-title" style="margin-top:8px;">
+          <span>연도별 상세 내역 (단위: 만 원)</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>연차 (연도/나이)</th>
+                <th>연간 납입</th>
+                <th>누적 원금</th>
+                <th>ISA 잔액</th>
+                <th>연금저축 잔액</th>
+                <th>합산 총자산</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      ※ 본 시뮬레이터는 매월 균등 적립(연 납입액 ÷ 12) 및 월 복리 재투자를 가정한 참고용 계산기이며, 실제 수익률·세법 개정·환율·수수료에 따라 결과는 달라질 수 있습니다.
+    </footer>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    let latestRows = [];
+
+    function fmtEokMan(man) {
+      const sign = man < 0 ? "-" : "";
+      const abs = Math.round(Math.abs(man));
+      if (abs >= 10000) {
+        const eok = Math.floor(abs / 10000);
+        const rem = abs % 10000;
+        if (rem === 0) return `${sign}${eok.toLocaleString()}억 원`;
+        return `${sign}${eok.toLocaleString()}억 ${rem.toLocaleString()}만 원`;
+      }
+      return `${sign}${abs.toLocaleString()}만 원`;
+    }
+
+    function fmtShortEok(man) {
+      if (man >= 10000) {
+        return `${(man / 10000).toFixed(2)}억 원`;
+      }
+      return `${Math.round(man).toLocaleString()}만 원`;
+    }
+
+    function getNum(id, fallback = 0) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      const v = parseFloat(el.value);
+      return isNaN(v) ? fallback : v;
+    }
+
+    function setRatePreset(rate, btn) {
+      document.getElementById("inRate").value = rate;
+      document.querySelectorAll(".btn-preset").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      recalc();
+    }
+
+    function resetDefaults() {
+      document.getElementById("inRate").value = 8.5;
+      document.getElementById("inYears").value = 25;
+      document.getElementById("inStartAge").value = 31;
+      document.getElementById("inStartYear").value = 2027;
+      document.getElementById("inIsaInit").value = 1735;
+      document.getElementById("inPenInit").value = 45;
+      document.getElementById("inIsaBoostYears").value = 3;
+      document.getElementById("inIsaBoostAmt").value = 2000;
+      document.getElementById("inIsaAfterAmt").value = 1000;
+      document.getElementById("inPenAmt").value = 600;
+      document.getElementById("inTaxRate").value = 16.5;
+      localStorage.removeItem("isa_pension_sim_v1");
+      document.querySelectorAll(".btn-preset").forEach((b, i) => {
+        b.classList.toggle("active", i === 1);
+      });
+      recalc();
+    }
+
+    function saveLocal() {
+      const data = {
+        rate: getNum("inRate", 8.5),
+        years: getNum("inYears", 25),
+        startAge: getNum("inStartAge", 31),
+        startYear: getNum("inStartYear", 2027),
+        isaInit: getNum("inIsaInit", 1735),
+        penInit: getNum("inPenInit", 45),
+        isaBoostYears: getNum("inIsaBoostYears", 3),
+        isaBoostAmt: getNum("inIsaBoostAmt", 2000),
+        isaAfterAmt: getNum("inIsaAfterAmt", 1000),
+        penAmt: getNum("inPenAmt", 600),
+        taxRate: getNum("inTaxRate", 16.5)
+      };
+      localStorage.setItem("isa_pension_sim_v1", JSON.stringify(data));
+      alert("현재 입력값이 브라우저에 저장되었습니다. 다음에 열 때도 유지됩니다.");
+    }
+
+    function loadLocal() {
+      const raw = localStorage.getItem("isa_pension_sim_v1");
+      if (!raw) return;
+      try {
+        const d = JSON.parse(raw);
+        if (d.rate != null) document.getElementById("inRate").value = d.rate;
+        if (d.years != null) document.getElementById("inYears").value = d.years;
+        if (d.startAge != null) document.getElementById("inStartAge").value = d.startAge;
+        if (d.startYear != null) document.getElementById("inStartYear").value = d.startYear;
+        if (d.isaInit != null) document.getElementById("inIsaInit").value = d.isaInit;
+        if (d.penInit != null) document.getElementById("inPenInit").value = d.penInit;
+        if (d.isaBoostYears != null) document.getElementById("inIsaBoostYears").value = d.isaBoostYears;
+        if (d.isaBoostAmt != null) document.getElementById("inIsaBoostAmt").value = d.isaBoostAmt;
+        if (d.isaAfterAmt != null) document.getElementById("inIsaAfterAmt").value = d.isaAfterAmt;
+        if (d.penAmt != null) document.getElementById("inPenAmt").value = d.penAmt;
+        if (d.taxRate != null) document.getElementById("inTaxRate").value = d.taxRate;
+      } catch (e) {}
+    }
+
+    function recalc() {
+      const rate = getNum("inRate", 8.5);
+      const years = Math.max(1, Math.round(getNum("inYears", 25)));
+      const startAge = Math.round(getNum("inStartAge", 31));
+      const startYear = Math.round(getNum("inStartYear", 2027));
+      const isaInit = Math.max(0, getNum("inIsaInit", 1735));
+      const penInit = Math.max(0, getNum("inPenInit", 45));
+      const isaBoostYears = Math.max(0, Math.round(getNum("inIsaBoostYears", 3)));
+      const isaBoostAmt = Math.max(0, getNum("inIsaBoostAmt", 2000));
+      const isaAfterAmt = Math.max(0, getNum("inIsaAfterAmt", 1000));
+      const penAmt = Math.max(0, getNum("inPenAmt", 600));
+      const taxRate = Math.max(0, getNum("inTaxRate", 16.5));
+
+      const totalInit = isaInit + penInit;
+      document.getElementById("valRate").textContent = `${rate.toFixed(1)}%`;
+      document.getElementById("valYears").textContent = `${years}년`;
+      document.getElementById("valInit").textContent = fmtEokMan(totalInit);
+      document.getElementById("ageBadge").textContent = `만 ${startAge}세 → 만 ${startAge + years}세 (${years}년 플랜)`;
+
+      const rAnnual = rate / 100;
+      const rMonth = Math.pow(1 + rAnnual, 1 / 12) - 1;
+
+      let isaVal = isaInit;
+      let penVal = penInit;
+      let cumAdded = 0;
+      const rows = [];
+
+      for (let y = 1; y <= years; y++) {
+        const calYear = startYear + y - 1;
+        const age = startAge + y;
+        const isaAnn = y <= isaBoostYears ? isaBoostAmt : isaAfterAmt;
+        const penAnn = penAmt;
+        const annAdd = isaAnn + penAnn;
+
+        for (let m = 0; m < 12; m++) {
+          isaVal = isaVal * (1 + rMonth) + (isaAnn / 12);
+          penVal = penVal * (1 + rMonth) + (penAnn / 12);
+        }
+        cumAdded += annAdd;
+        const totalVal = isaVal + penVal;
+        const cumPrincipal = totalInit + cumAdded;
+        const profit = totalVal - cumPrincipal;
+
+        rows.push({
+          yearIdx: y,
+          calYear,
+          age,
+          annAdd,
+          cumAdded,
+          cumPrincipal,
+          isaVal,
+          penVal,
+          totalVal,
+          profit
+        });
+      }
+
+      latestRows = rows;
+      const last = rows[rows.length - 1];
+      const taxDeductibleCap = Math.min(penAmt, 600);
+      const totalTaxRefund = taxDeductibleCap * (taxRate / 100) * years;
+      const multiple = last.cumPrincipal > 0 ? (last.totalVal / last.cumPrincipal).toFixed(2) : "0.00";
+
+      document.getElementById("kpiTotal").textContent = `약 ${fmtShortEok(last.totalVal)}`;
+      document.getElementById("kpiSplit").textContent = `ISA ${fmtShortEok(last.isaVal)} · 연금저축 ${fmtShortEok(last.penVal)}`;
+      document.getElementById("kpiPrincipal").textContent = fmtShortEok(last.cumPrincipal);
+      document.getElementById("kpiPrincipalSub").textContent = `초기 ${fmtEokMan(totalInit)} + 추가 ${fmtShortEok(last.cumAdded)}`;
+      document.getElementById("kpiProfit").textContent = `+${fmtShortEok(last.profit)}`;
+      document.getElementById("kpiMultiple").textContent = `원금 대비 ${multiple}배 성장`;
+      document.getElementById("kpiTaxRefund").textContent = fmtEokMan(totalTaxRefund);
+      document.getElementById("kpiTaxSub").textContent = `연 ${taxDeductibleCap.toLocaleString()}만 원 × ${taxRate}% × ${years}년`;
+
+      renderChart(rows, totalInit);
+      renderMilestones(rows);
+      renderTable(rows);
+      updateSummaryText(last, rate, years, startAge, totalInit, totalTaxRefund);
+    }
+
+    function renderChart(rows, totalInit) {
+      const container = document.getElementById("chartContainer");
+      container.innerHTML = "";
+      const maxVal = Math.max(...rows.map(r => r.totalVal), 1);
+      const tooltip = document.getElementById("tooltip");
+
+      rows.forEach((r, idx) => {
+        const col = document.createElement("div");
+        col.className = "bar-col";
+
+        const stack = document.createElement("div");
+        stack.className = "bar-stack";
+        const totalPct = Math.max(2, (r.totalVal / maxVal) * 100);
+        stack.style.height = `${totalPct}%`;
+
+        const initShare = (totalInit / r.totalVal) * 100;
+        const addedShare = (r.cumAdded / r.totalVal) * 100;
+        const profitShare = Math.max(0, 100 - initShare - addedShare);
+
+        const dInit = document.createElement("div");
+        dInit.className = "seg-init";
+        dInit.style.height = `${initShare}%`;
+
+        const dContrib = document.createElement("div");
+        dContrib.className = "seg-contrib";
+        dContrib.style.height = `${addedShare}%`;
+
+        const dProfit = document.createElement("div");
+        dProfit.className = "seg-profit";
+        dProfit.style.height = `${profitShare}%`;
+
+        stack.appendChild(dInit);
+        stack.appendChild(dContrib);
+        stack.appendChild(dProfit);
+        col.appendChild(stack);
+
+        if (rows.length <= 15 || idx === 0 || (idx + 1) % 5 === 0 || idx === rows.length - 1) {
+          const lbl = document.createElement("span");
+          lbl.className = "bar-year";
+          lbl.textContent = `${r.yearIdx}년차`;
+          col.appendChild(lbl);
+        }
+
+        col.addEventListener("mousemove", (e) => {
+          tooltip.style.display = "block";
+          tooltip.style.left = `${Math.min(window.innerWidth - 230, e.clientX + 12)}px`;
+          tooltip.style.top = `${Math.max(10, e.clientY - 90)}px`;
+          tooltip.innerHTML = `
+            <strong>${r.yearIdx}년차 (${r.calYear}년 · 만 ${r.age}세)</strong><br/>
+            합산 총자산: <b>${fmtEokMan(r.totalVal)}</b><br/>
+            ├ ISA: ${fmtEokMan(r.isaVal)}<br/>
+            ├ 연금저축: ${fmtEokMan(r.penVal)}<br/>
+            누적 원금: ${fmtEokMan(r.cumPrincipal)}<br/>
+            복리 수익: +${fmtEokMan(r.profit)}
+          `;
+        });
+        col.addEventListener("mouseleave", () => {
+          tooltip.style.display = "none";
+        });
+
+        container.appendChild(col);
+      });
+    }
+
+    function renderMilestones(rows) {
+      const targets = [
+        { label: "1억 원 돌파", val: 10000 },
+        { label: "3억 원 돌파", val: 30000 },
+        { label: "5억 원 돌파", val: 50000 },
+        { label: "10억 원 돌파", val: 100000 },
+        { label: "15억 원 돌파", val: 150000 }
+      ];
+      const grid = document.getElementById("milestoneGrid");
+      grid.innerHTML = "";
+      targets.forEach(t => {
+        const hit = rows.find(r => r.totalVal >= t.val);
+        const card = document.createElement("div");
+        card.className = "ms-card";
+        card.innerHTML = `
+          <div class="ms-target">${t.label}</div>
+          <div class="ms-when">${hit ? `${hit.yearIdx}년차 (${hit.calYear}년 · ${hit.age}세)` : "기간 내 미도달"}</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderTable(rows) {
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.yearIdx}년차 (${r.calYear} / ${r.age}세)</td>
+          <td>${Math.round(r.annAdd).toLocaleString()}</td>
+          <td>${Math.round(r.cumPrincipal).toLocaleString()}</td>
+          <td>${Math.round(r.isaVal).toLocaleString()}</td>
+          <td>${Math.round(r.penVal).toLocaleString()}</td>
+          <td><strong>${Math.round(r.totalVal).toLocaleString()}</strong></td>
+        </tr>
+      `).join("");
+    }
+
+    function updateSummaryText(last, rate, years, startAge, totalInit, totalTaxRefund) {
+      const text = [
+        `[ISA + 연금저축 ${years}년 복리 시뮬레이션 결과]`,
+        `투자 기간: 만 ${startAge}세 → 만 ${startAge + years}세 (${years}년) / 기대수익률: 연 ${rate.toFixed(1)}%`,
+        `시작 자산: ${fmtEokMan(totalInit)} / 추가 납입 원금: ${fmtEokMan(last.cumAdded)} / 총 원금: ${fmtEokMan(last.cumPrincipal)}`,
+        `${years}년 후 예상 총자산: 약 ${fmtShortEok(last.totalVal)} (ISA ${fmtShortEok(last.isaVal)} + 연금저축 ${fmtShortEok(last.penVal)})`,
+        `예상 복리 투자 수익: +${fmtShortEok(last.profit)} / 연금저축 세액공제 환급 추정: ${fmtEokMan(totalTaxRefund)}`
+      ].join("\n");
+      document.getElementById("summaryBox").value = text;
+    }
+
+    function copySummary() {
+      const box = document.getElementById("summaryBox");
+      box.style.display = "block";
+      box.select();
+      try {
+        document.execCommand("copy");
+      } catch (e) {}
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(box.value).catch(() => {});
+      }
+      alert("시뮬레이션 요약 텍스트가 복사되었습니다.");
+    }
+
+    function downloadCSV() {
+      const header = "연차,연도,나이,연간납입(만원),누적원금(만원),ISA잔액(만원),연금저축잔액(만원),합산총자산(만원),복리수익(만원)\n";
+      const body = latestRows.map(r =>
+        `${r.yearIdx},${r.calYear},${r.age},${Math.round(r.annAdd)},${Math.round(r.cumPrincipal)},${Math.round(r.isaVal)},${Math.round(r.penVal)},${Math.round(r.totalVal)},${Math.round(r.profit)}`
+      ).join("\n");
+      const blob = new Blob(["\uFEFF" + header + body], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "isa_pension_25yr_simulation.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    loadLocal();
+    recalc();
+  </script>
+</body>
+</html>
